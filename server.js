@@ -31,6 +31,7 @@ const docFields = upload.fields(['rccm', 'ifu', 'sanitaire', 'autre', 'preuve'].
 const removeFiles = files => Object.values(files || {}).flat().forEach(f => fs.unlink(f.path, () => {}));
 
 // ---------- Middleware ----------
+app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
