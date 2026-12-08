@@ -1,0 +1,13 @@
+node_modules/
+data/
+private/
+public/uploads/
+.env
+
+uploads/
+
+*.db
+
+*.log
+
+*.tar.gz

@@ -1,0 +1,19 @@
+header{position:relative;overflow:hidden;background:linear-gradient(120deg,#0b3d22,#1b8a4c,#0b3d22);background-size:250% 100%;animation:fond 8s ease-in-out infinite}
+header::before{content:"";position:absolute;top:0;bottom:0;width:30%;left:-40%;background:linear-gradient(90deg,transparent,#ffffff40,transparent);transform:skewX(-20deg);animation:reflet 4s ease-in-out infinite;pointer-events:none}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:4px;background:linear-gradient(90deg,#f2b705,#fff3b0,#f2b705);background-size:200% 100%;animation:fond 2.5s linear infinite}
+header .logo img{animation:flotter 3s ease-in-out infinite}
+header .logo{text-shadow:0 2px 8px #0006}
+nav a{animation:descend .6s ease both}
+nav a:nth-child(2){animation-delay:.1s}nav a:nth-child(3){animation-delay:.2s}nav a:nth-child(4){animation-delay:.3s}nav a:nth-child(5){animation-delay:.4s}nav a:nth-child(n+6){animation-delay:.5s}
+.defile{overflow:hidden;white-space:nowrap;background:#f2b705;color:#0b3d22;font-weight:700;padding:10px 0;margin-top:20px}
+.defile span{display:inline-block;padding-left:100%;animation:defiler 18s linear infinite}
+.partenaire{background:linear-gradient(120deg,#0b3d22,#1b8a4c,#0b3d22);background-size:250% 100%;animation:fond 6s ease-in-out infinite}
+.partenaire a{animation:battre 2s ease-in-out infinite}
+.wa{animation:onde 1.8s infinite}
+@keyframes fond{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+@keyframes reflet{0%{left:-40%}70%,100%{left:130%}}
+@keyframes flotter{50%{transform:translateY(-6px);box-shadow:0 8px 20px #f2b705}}
+@keyframes descend{from{opacity:0;transform:translateY(-14px)}}
+@keyframes defiler{to{transform:translateX(-100%)}}
+@keyframes battre{50%{transform:scale(1.07)}}
+@keyframes onde{0%{box-shadow:0 0 0 0 #25d366aa}100%{box-shadow:0 0 0 18px #25d36600}}

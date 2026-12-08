@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Agro Connect">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2e9e57"/>
+      <stop offset="1" stop-color="#14562b"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="url(#g)"/>
+  <!-- épi de blé -->
+  <path d="M256 150 V408" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+  <g fill="#fff">
+    <ellipse cx="256" cy="116" rx="24" ry="48"/>
+    <ellipse cx="212" cy="186" rx="22" ry="46" transform="rotate(-38 212 186)"/>
+    <ellipse cx="300" cy="186" rx="22" ry="46" transform="rotate(38 300 186)"/>
+    <ellipse cx="212" cy="252" rx="22" ry="46" transform="rotate(-38 212 252)"/>
+    <ellipse cx="300" cy="252" rx="22" ry="46" transform="rotate(38 300 252)"/>
+    <ellipse cx="214" cy="318" rx="20" ry="42" transform="rotate(-38 214 318)"/>
+    <ellipse cx="298" cy="318" rx="20" ry="42" transform="rotate(38 298 318)"/>
+  </g>
+  <!-- lien producteur ⇄ acheteur -->
+  <path d="M92 396 Q256 508 420 396" fill="none" stroke="#f5a623" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="92" cy="396" r="28" fill="#f5a623"/>
+  <circle cx="420" cy="396" r="28" fill="#f5a623"/>
+</svg>
