@@ -8,9 +8,10 @@ module.exports = {
     { operateur: 'Celtiis Cash', numero: '0141186899', titulaire: 'ALAO ABDEL HAFIZI CHAMSON DEEN' },
     { operateur: 'MTN MoMo', numero: '0167698516', titulaire: 'ALAO ABDEL HAFIZI CHAMSON DEEN' }
   ],
-  CATEGORIES: ['Céréales et farines', 'Fruits et légumes transformés', 'Huiles et corps gras',
-    'Produits laitiers', 'Viandes et poissons', 'Épices et condiments', 'Boissons et jus',
-    'Produits avicoles', 'Autres'],
+  CATEGORIES: ['Bétail et volaille', 'Céréales et oléagineux', 'Cultures en serre, pépinière et floriculture', 'Cultures fourragères',
+    'Fruits, miel et abeilles', 'Légumes frais', 'Légumes de transformation', 'Produits spéciaux', 'Tabac',
+    'Céréales et farines', 'Fruits et légumes transformés', 'Huiles et corps gras', 'Produits laitiers',
+    'Viandes et poissons', 'Épices et condiments', 'Boissons et jus', 'Produits avicoles', 'Autres'],
   TYPES_ACHETEUR: ['Grossiste', 'Supermarché', 'Redistributeur', 'Restaurant / Hôtel', 'Autre'],
   UNITES: ['kg', 'sac', 'litre', 'carton', 'pièce', 'tonne'],
   DEV_TYPES: {
