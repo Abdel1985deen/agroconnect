@@ -9,6 +9,7 @@ module.exports = (app, { db, v, cfg, page, need, flash, sendMail }) => {
   const TAUX_SUPER = 0.0075;
   const jeton = () => crypto.randomBytes(12).toString('hex');
   const ST = { a_payer: 'À payer', paiement_declare: 'Paiement à vérifier', payee: 'Payée', livree: 'Livrée', en_attente: 'En attente du supermarché', confirmee: 'Confirmée', annulee: 'Annulée' };
+  let amorce = false;
   const tables = () => {
     db.run(`CREATE TABLE IF NOT EXISTS commandes(id INTEGER PRIMARY KEY AUTOINCREMENT, acheteur_id INTEGER, producteur_id INTEGER, produit TEXT,
       quantite INTEGER, unite TEXT, prix_unitaire INTEGER, total INTEGER, taux REAL, commission INTEGER, net INTEGER, delai TEXT,
@@ -20,6 +21,16 @@ module.exports = (app, { db, v, cfg, page, need, flash, sendMail }) => {
     [['cmd_super', 'frais INTEGER DEFAULT 0'], ['cmd_super', 'tva INTEGER DEFAULT 0'], ['commandes', 'tva INTEGER DEFAULT 0'], ['commandes', 'tva_taux REAL DEFAULT 0'],
       ['magasins', "statut TEXT DEFAULT 'valide'"], ['magasins', 'responsable TEXT'], ['magasins', 'rccm TEXT'], ['magasins', 'ifu TEXT'], ['magasins', 'email TEXT']]
       .forEach(([t, c]) => { try { db.run('ALTER TABLE ' + t + ' ADD COLUMN ' + c); } catch (err) {} });
+    if (!amorce) {
+      amorce = true;
+      if (process.env.SEED_TEST !== '0' && !db.get("SELECT id FROM magasins WHERE nom LIKE '%(TEST)%'")) {
+        const base = [['Riz 25 kg', 18000, 'sac'], ['Huile végétale 5 L', 6500, 'bidon'], ['Sucre 1 kg', 900, 'kg'], ['Lait en poudre 400 g', 2800, 'boîte'], ['Pâtes alimentaires 500 g', 600, 'paquet'], ['Tomate concentrée 400 g', 700, 'boîte'], ['Eau minérale 1,5 L', 400, 'bouteille'], ['Savon de ménage', 350, 'pièce'], ['Œufs (plateau de 30)', 2500, 'plateau'], ['Poulet congelé 1 kg', 3200, 'kg']];
+        [['Erevan Haie Vive (TEST)', 'Cotonou', 'Haie Vive', 6.3565, 2.3990], ['Super U Akpakpa PK3 (TEST)', 'Cotonou', 'Carrefour PK3, Akpakpa', 6.3560, 2.4560], ['Bonne Chose Cadjehoun (TEST)', 'Cotonou', 'Cadjehoun', 6.3600, 2.3900]].forEach(m => {
+          const id = db.run("INSERT INTO magasins(nom,ville,adresse,telephone,lat,lon,jeton,statut,responsable,rccm,ifu,email) VALUES(?,?,?,?,?,?,?,'valide','Test','TEST','TEST','test@example.com')", [m[0], m[1], m[2], '0100000000', m[3], m[4], jeton()]);
+          base.forEach(a => db.run('INSERT INTO articles(magasin_id,nom,prix,unite) VALUES(?,?,?,?)', [id, a[0], a[1], a[2]]));
+        });
+      }
+    }
   };
   const km = (a, b, c, d) => { const r = x => x * Math.PI / 180, h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
   const TRANCHE_KM = Number(process.env.FRAIS_LIVRAISON_KM) || 4, FRAIS_TRANCHE = Number(process.env.FRAIS_LIVRAISON_TRANCHE) || 1000;
