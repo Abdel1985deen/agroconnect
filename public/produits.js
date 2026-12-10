@@ -10,8 +10,19 @@
     'Produits spéciaux': 'Chanvre|Cidre|Farine de poisson|Ginseng|Herbes et épices|Produits de l\'érable|Spiritueux|Terre à bois|Vin',
     'Tabac': 'Tabac Burley|Tabac jaune|Tabac noir'
   };
+  var B = {
+    "Tubercules et racines": "Manioc|Igname|Taro|Patate douce|Gari|Tapioca|Farine de manioc|Amidon de manioc|Gingembre|Curcuma",
+    "Fruits tropicaux": "Ananas|Mangue|Banane plantain|Banane douce|Papaye|Orange|Mandarine|Citron|Pastèque|Avocat|Goyave|Noix de coco|Corossol",
+    "Cultures de rente": "Anacarde (noix de cajou brute)|Noix de cajou décortiquées|Coton|Karité (amandes)|Beurre de karité|Palmier à huile|Huile de palme rouge|Huile d'arachide|Huile de coco|Cacao|Café|Soja|Sésame",
+    "Pêche et aquaculture": "Tilapia|Silure|Poisson fumé|Poisson séché|Crevettes|Crabes",
+    "Céréales et oléagineux": "Mil|Riz paddy|Riz blanc|Fonio|Niébé|Voandzou (pois de terre)|Sésame|Farine de maïs",
+    "Légumes frais": "Gombo|Piment|Gboma (aubergine africaine)|Amarante (feuilles)|Corète potagère (crincrin)|Moringa|Oseille de Guinée (bissap)",
+    "Bétail et volaille": "Poulet de chair|Poule pondeuse|Pintade|Canard|Lapin|Aulacode (agouti)|Escargots géants|Œufs",
+    "Produits spéciaux": "Soumbala (graines de néré)|Poivre noir|Jus de bissap|Jus d'ananas|Jus de gingembre"
+  };
+  Object.keys(B).forEach(function (k) { D[k] = (D[k] || "").length ? D[k] + "|" + B[k] : B[k]; });
   var tous = [];
-  Object.keys(D).forEach(function (k) { D[k] = D[k].split('|'); tous = tous.concat(D[k]); });
+  Object.keys(D).forEach(function (k) { D[k] = D[k].split('|').filter(function (x, i, a) { return a.indexOf(x) === i; }); tous = tous.concat(D[k]); });
   tous = tous.filter(function (x, i) { return tous.indexOf(x) === i; }).sort();
   document.querySelectorAll('form').forEach(function (f, n) {
     var nom = f.querySelector('input[name="nom"]'), cat = f.querySelector('select[name="categorie"]');
