@@ -34,6 +34,7 @@ const removeFiles = files => Object.values(files || {}).flat().forEach(f => fs.u
 app.set('trust proxy', 1);
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use((req, res, next) => { /* journal-pages */ res.on('finish', () => console.log(new Date().toISOString().slice(11, 19), req.method, req.originalUrl, res.statusCode)); next(); });
 app.use((req, res, next) => { res.set('Cache-Control', 'no-store'); next(); });
 app.use(session({ secret: cfg.SESSION_SECRET, resave: false, saveUninitialized: false, cookie: { maxAge: 8 * 3600 * 1000 } }));
 
