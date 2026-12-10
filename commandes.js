@@ -2,6 +2,7 @@ const crypto = require('crypto');
 
 module.exports = (app, { db, v, cfg, page, need, flash, sendMail }) => {
   const e = v.esc, fc = n => Number(n || 0).toLocaleString('fr-FR') + ' FCFA';
+  const csvx = require('./csvmagasin')({ app, db, e, flash, page });
   const TAUX_B2B = (Number(process.env.COMMISSION_B2B) || 1.1) / 100;
   const TVA = (process.env.TVA_TAUX === undefined ? 18 : Number(process.env.TVA_TAUX)) / 100;
   const EXO = (process.env.TVA_EXONEREES || '').split(',').map(x => x.trim()).filter(Boolean);
@@ -208,7 +209,7 @@ navigator.geolocation.getCurrentPosition(function(p){document.getElementById('la
     const m = db.get('SELECT * FROM magasins WHERE jeton=?', [req.params.jeton]);
     if (!m) return res.redirect('/');
     const l = db.all('SELECT * FROM cmd_super WHERE magasin_id=? ORDER BY id DESC', [m.id]);
-    page(req, res, m.nom, `<h1>${e(m.nom)} · Commandes</h1>${l.map(c => `<div class="card"><b>CS-${c.id}</b> · <span class="badge">${ST[c.statut]}</span><br>Client : ${e(c.client)} · <a href="tel:${e(c.telephone)}">${e(c.telephone)}</a><br>${e(c.adresse)} ${carte(c.lat, c.lon)}
+    page(req, res, m.nom, `<h1>${e(m.nom)} · Commandes</h1>${csvx.bloc(m)}${l.map(c => `<div class="card"><b>CS-${c.id}</b> · <span class="badge">${ST[c.statut]}</span><br>Client : ${e(c.client)} · <a href="tel:${e(c.telephone)}">${e(c.telephone)}</a><br>${e(c.adresse)} ${carte(c.lat, c.lon)}
 <table>${JSON.parse(c.lignes).map(x => `<tr><td>${e(x.nom)}</td><td>${x.q} × ${fc(x.prix)}</td></tr>`).join('')}</table>
 <b>Articles HT ${fc(c.total)}</b> · TVA ${fc(c.tva)} · Livraison payée par le client : ${fc(c.frais)}<br>Commission de l’application (0,75 % sur le HT) : −${fc(Math.round(c.total * TAUX_SUPER))}<br><b>Net pour le supermarché : ${fc(c.total - Math.round(c.total * TAUX_SUPER))}</b><br><small>🚚 Livraison facturée au client, à régler au livreur.</small><br>
 ${c.statut === 'en_attente' ? bouton(`/magasin/${m.jeton}/${c.id}`, 'statut', 'confirmee', 'Confirmer la commande') + bouton(`/magasin/${m.jeton}/${c.id}`, 'statut', 'annulee', 'Refuser', 'danger') : ''}${c.statut === 'confirmee' ? bouton(`/magasin/${m.jeton}/${c.id}`, 'statut', 'livree', 'Marquer livrée') : ''}</div>`).join('') || '<p>Aucune commande.</p>'}`);
@@ -230,23 +231,23 @@ ${c.statut === 'en_attente' ? bouton(`/magasin/${m.jeton}/${c.id}`, 'statut', 'c
     if (nom && parseInt(prix, 10) > 0) db.run('INSERT INTO articles(magasin_id,nom,prix,unite) VALUES(?,?,?,?)', [id, nom.slice(0, 80), parseInt(prix, 10), (unite || 'unité').slice(0, 20)]);
   });
   app.get('/inscription/supermarche', (req, res) => page(req, res, 'Inscrire mon supermarché', `<h1>Inscrire mon supermarché</h1><p>Votre supermarché apparaîtra dans la liste après validation de votre dossier.</p>
-<form method="post" class="card"><label>Nom du supermarché *<input name="nom" required maxlength="100"></label><label>Nom du responsable *<input name="responsable" required></label>
+<form method="post" enctype="multipart/form-data" class="card"><label>Nom du supermarché *<input name="nom" required maxlength="100"></label><label>Nom du responsable *<input name="responsable" required></label>
 <label>Numéro RCCM *<input name="rccm" required></label><label>Numéro IFU *<input name="ifu" required></label><label>Ville *<input name="ville" required></label><label>Adresse *<input name="adresse" required></label>
 <label>Téléphone / WhatsApp *<input name="telephone" type="tel" required></label><label>E-mail *<input name="email" type="email" required></label>
 <input type="hidden" name="lat" id="lat"><input type="hidden" name="lon" id="lon"><button type="button" id="gps">📍 Enregistrer la position du supermarché</button> <small id="gpsok">Faites-le depuis le supermarché.</small>
-<label>Produits vendus, prix hors taxe, un par ligne : nom;prix;unité<textarea name="articles" rows="6" placeholder="Riz 25kg;18000;sac&#10;Huile 5L;6500;bidon" required></textarea></label>
+<h3>Vos produits (prix hors taxe)</h3><label>Importer un fichier CSV (nom ; prix ; unité)<input type="file" name="csv" accept=".csv,text/csv"></label><p><a href="/modele-produits.csv">Télécharger le modèle CSV</a></p><label>Ou saisir à la main, un par ligne : nom;prix;unité<textarea name="articles" rows="5" placeholder="Riz 25kg;18000;sac"></textarea></label>
 <label><input type="checkbox" name="accepte" required> Les informations fournies sont exactes et j’accepte les conditions de la plateforme *</label><button>Envoyer mon inscription</button></form>
 <script>document.getElementById('gps').onclick=function(){navigator.geolocation.getCurrentPosition(function(p){document.getElementById('lat').value=p.coords.latitude;document.getElementById('lon').value=p.coords.longitude;document.getElementById('gpsok').textContent='Position enregistrée ✅'},function(){alert('Localisation refusée')})}</script>`));
-  app.post('/inscription/supermarche', (req, res) => {
+  app.post('/inscription/supermarche', csvx.mw, (req, res) => {
     tables();
-    const b = req.body, lat = parseFloat(b.lat), lon = parseFloat(b.lon);
-    if (!['nom', 'responsable', 'rccm', 'ifu', 'ville', 'adresse', 'telephone', 'email', 'articles'].every(k => String(b[k] || '').trim()) || !b.accepte || !Number.isFinite(lat) || !Number.isFinite(lon)) {
-      flash(req, 'err', 'Remplissez tous les champs et enregistrez la position du supermarché.'); return res.redirect('/inscription/supermarche');
+    const b = req.body, lat = parseFloat(b.lat), lon = parseFloat(b.lon), lu = csvx.catalogue(b.articles, req.file);
+    if (!['nom', 'responsable', 'rccm', 'ifu', 'ville', 'adresse', 'telephone', 'email'].every(k => String(b[k] || '').trim()) || !b.accepte || !lu.articles.length || !Number.isFinite(lat) || !Number.isFinite(lon)) {
+      flash(req, 'err', 'Remplissez tous les champs, ajoutez au moins un produit valide et enregistrez la position du supermarché.'); return res.redirect('/inscription/supermarche');
     }
     const j = jeton(), cut = (k, n) => String(b[k]).trim().slice(0, n);
     const id = db.run("INSERT INTO magasins(nom,ville,adresse,telephone,lat,lon,jeton,statut,responsable,rccm,ifu,email) VALUES(?,?,?,?,?,?,?,'en_attente',?,?,?,?)",
       [cut('nom', 100), cut('ville', 60), cut('adresse', 150), cut('telephone', 30), lat, lon, j, cut('responsable', 80), cut('rccm', 40), cut('ifu', 40), cut('email', 100)]);
-    ajouterArticles(id, b.articles);
+    csvx.importer(id, lu.articles, false);
     sendMail({ to: cfg.ORG_EMAIL, subject: 'Nouveau supermarché à valider', text: cut('nom', 100) + ' (' + cut('ville', 60) + ')' });
     page(req, res, 'Inscription envoyée', `<div class="card"><h1>Inscription envoyée ✅</h1><p>Votre dossier sera étudié. Votre supermarché apparaîtra ensuite dans la liste.</p><p>Gardez ce lien privé pour suivre vos commandes :<br><b style="word-break:break-all">${e(req.protocol + '://' + req.get('host'))}/magasin/${j}</b></p></div>`);
   });
