@@ -22,6 +22,8 @@ Nouveau ? Choisissez votre profil|New here? Choose your profile|¿Nuevo? Elija s
 Vous êtes|You are|Usted es|Вы|Sie sind
 Producteur vendeur (vendre simplement)|Producer selling products|Productor vendedor|Производитель-продавец|Erzeuger und Verkäufer
 Producteur en recherche de financement|Producer seeking funding|Productor que busca financiación|Производитель, ищущий финансирование|Erzeuger auf Finanzierungssuche
+S'inscrire|Sign up|Registrarse|Регистрация|Registrieren
+Supermarchés|Supermarkets|Supermercados|Супермаркеты|Supermärkte
 Continuer|Continue|Continuar|Продолжить|Weiter
 Envoyer|Send|Enviar|Отправить|Senden
 Envoyer ma demande|Send my application|Enviar mi solicitud|Отправить заявку|Antrag senden

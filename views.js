@@ -8,7 +8,7 @@ const nl = s => esc(s).replace(/\n/g, '<br>');
 
 function layout(title, body, user, flash) {
   const links = !user
-    ? `<a href="/catalogue">Catalogue</a><a href="/producteurs">Producteur</a><a href="/financement">Financement</a><a href="/supermarches">Supermarchés</a><a href="/acheter">Acheteur</a><a href="/investir">Devenir investisseur</a><a href="/connexion">Connexion</a>`
+    ? `<a href="/catalogue">Catalogue</a><a href="/financement">Financement</a><a href="/supermarches">Supermarchés</a><a href="/inscription">S’inscrire</a><a href="/connexion">Connexion</a>`
     : user.role === 'admin'
       ? `<a href="/admin">Dossiers</a><a href="/admin/demandes">Demandes</a><a href="/admin/financements">Financements</a><a href="/admin/commandes">Transactions</a><a href="/admin/relations">Relations</a><a href="/admin/annuaire">Annuaire</a><a href="/catalogue">Catalogue</a><a href="/deconnexion">Déconnexion</a>`
       : user.role === 'producteur'

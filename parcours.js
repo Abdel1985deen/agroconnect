@@ -13,7 +13,7 @@ ${choix('🛒 Vendre simplement', 'Inscrivez votre entreprise et publiez vos pro
 ${choix('🏦 Demande de financement', 'Déposez votre projet avec vos pièces.', '/financement?demande=1', 'Demander un financement')}
 <p><a href="/suivi">Suivre une inscription vendeur déjà envoyée</a></p>`));
 
-  const PROFILS = { acheteur: ['Acheteur', '/acheter'], vendeur: ['Producteur vendeur (vendre simplement)', '/inscription/producteur'], finance: ['Producteur en recherche de financement', '/financement?demande=1'], investisseur: ['Devenir investisseur', '/investir'] };
+  const PROFILS = { acheteur: ['Acheteur', '/acheter'], vendeur: ['Producteur vendeur (vendre simplement)', '/inscription/producteur'], finance: ['Producteur en recherche de financement', '/financement?demande=1'], investisseur: ['Devenir investisseur', '/investir'], supermarche: ['Supermarché', '/inscription/supermarche'], partenaire: ['Partenaire', '/partenaire'], client: ['Client simple (acheter dans un supermarché)', '/supermarches'] };
   app.get('/orientation', (req, res) => res.redirect(Object.hasOwn(PROFILS, req.query.profil) ? PROFILS[req.query.profil][1] : '/connexion'));
   app.get('/connexion', (req, res, next) => {
     const bloc = `<form action="/orientation" class="card"><h2>Nouveau ? Choisissez votre profil</h2><label>Vous êtes<select name="profil" required><option value="">Choisir…</option>${Object.entries(PROFILS).map(([k, p]) => `<option value="${k}">${p[0]}</option>`).join('')}</select></label><button>Continuer</button></form><p><b>Déjà un compte ? Connectez-vous ci-dessous.</b></p>`;
@@ -48,4 +48,6 @@ ${p.statut === 'valide' ? `<form method="post" action="/admin/financements/${p.i
     }
     res.redirect('/admin/financements');
   });
+  app.get('/inscription', (req, res) => page(req, res, 'S’inscrire', `<h1>S’inscrire</h1><form action="/orientation" class="card"><label>Vous êtes<select name="profil" required><option value="">Choisir…</option>${Object.entries(PROFILS).map(([k, x]) => `<option value="${k}">${x[0]}</option>`).join('')}</select></label><button>Continuer</button></form>`));
+
 };
