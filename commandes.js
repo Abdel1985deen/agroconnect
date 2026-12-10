@@ -14,8 +14,11 @@ module.exports = (app, { db, v, cfg, page, need, flash, sendMail }) => {
     db.run(`CREATE TABLE IF NOT EXISTS articles(id INTEGER PRIMARY KEY AUTOINCREMENT, magasin_id INTEGER, nom TEXT, prix INTEGER, unite TEXT)`);
     db.run(`CREATE TABLE IF NOT EXISTS cmd_super(id INTEGER PRIMARY KEY AUTOINCREMENT, magasin_id INTEGER, jeton TEXT, client TEXT, telephone TEXT, email TEXT,
       adresse TEXT, lat REAL, lon REAL, lignes TEXT, total INTEGER, commission INTEGER DEFAULT 0, statut TEXT DEFAULT 'en_attente', created_at TEXT DEFAULT (datetime('now')))`);
+    try { db.run('ALTER TABLE cmd_super ADD COLUMN frais INTEGER DEFAULT 0'); } catch (err) {}
   };
   const km = (a, b, c, d) => { const r = x => x * Math.PI / 180, h = Math.sin(r(c - a) / 2) ** 2 + Math.cos(r(a)) * Math.cos(r(c)) * Math.sin(r(d - b) / 2) ** 2; return 12742 * Math.asin(Math.sqrt(h)); };
+  const TRANCHE_KM = Number(process.env.FRAIS_LIVRAISON_KM) || 4, FRAIS_TRANCHE = Number(process.env.FRAIS_LIVRAISON_TRANCHE) || 1000;
+  const frais = (a, b, c, d) => Math.max(1, Math.ceil(km(a, b, c, d) / TRANCHE_KM)) * FRAIS_TRANCHE;
   const carte = (lat, lon) => (lat && lon) ? `<a href="https://www.google.com/maps?q=${lat},${lon}" target="_blank" rel="noopener">📍 Voir sur la carte</a>` : '';
   const moi = req => req.session.user || {};
   const prod = req => db.get('SELECT * FROM producteurs WHERE user_id=?', [moi(req).id]);
@@ -102,7 +105,7 @@ Acheteur : ${e(c.acheteur)} (${e(c.at)}) · Vendeur : ${e(c.vendeur)} (${e(c.pt)
 Délai : ${e(c.delai)} · Paiement : ${e(c.operateur) || '—'} ${e(c.reference)}<br>
 ${c.statut === 'paiement_declare' ? bouton(`/admin/commandes/${c.id}`, 'statut', 'payee', 'Confirmer le paiement') : ''}${c.statut === 'payee' ? bouton(`/admin/commandes/${c.id}`, 'statut', 'livree', 'Marquer livrée') : ''}<a href="/recu/${c.id}"> Reçu</a></div>`).join('') || '<p>Aucune.</p>'}
 <h2>Commandes supermarchés</h2>${s.map(c => `<div class="card"><b>CS-${c.id} · ${e(c.magasin)}</b> · <span class="badge">${ST[c.statut]}</span><br>Client : ${e(c.client)} · ${e(c.telephone)} · ${e(c.adresse)} ${carte(c.lat, c.lon)}<br>
-Total ${fc(c.total)} · Commission 0,75 % : ${fc(c.commission)}</div>`).join('') || '<p>Aucune.</p>'}`);
+Articles ${fc(c.total)} · Livraison (client) ${fc(c.frais)} · Commission 0,75 % : ${fc(c.commission)}</div>`).join('') || '<p>Aucune.</p>'}`);
   });
   app.post('/admin/commandes/:id', need('admin'), (req, res) => {
     tables();
@@ -152,12 +155,12 @@ ${l.map(m => `<div class="card"><b>${e(m.nom)}</b> · ${e(m.ville)}${m.d !== nul
     page(req, res, m.nom, `<h1>${e(m.nom)}</h1><p>${e(m.ville)} · ${e(m.adresse)}</p>
 <form method="post" class="card"><h2>Mon panier</h2>
 ${art.map(a => `<label>${e(a.nom)} — ${fc(a.prix)} / ${e(a.unite)}<input type="number" min="0" max="999" value="0" name="q${a.id}" data-p="${a.prix}"></label>`).join('')}
-<p style="font-size:1.2rem"><b>Total : <span id="tot">0 FCFA</span></b></p><p><small>🚚 Frais de livraison pris en charge par le supermarché.</small></p>
+<p style="font-size:1.2rem"><b>Total : <span id="tot">0 FCFA</span></b></p><p>🚚 Livraison à votre charge : <b id="liv">calcul…</b><br><b>Total à payer : <span id="pay">—</span></b></p>
 <h2>Livraison</h2><label>Nom<input name="client" required></label><label>Téléphone<input name="telephone" type="tel" required></label>
 <label>E-mail (facultatif, pour être prévenu)<input name="email" type="email"></label><label>Adresse de livraison<input name="adresse" required></label>
 <input type="hidden" name="lat" id="lat"><input type="hidden" name="lon" id="lon"><p id="gpsok">📍 Localisation en cours…</p><button>Valider ma commande</button></form>
-<script>var q=document.querySelectorAll('input[data-p]');function m(){var s=0;q.forEach(function(i){s+=(+i.value||0)*(+i.dataset.p)});document.getElementById('tot').textContent=s.toLocaleString('fr-FR')+' FCFA'}q.forEach(function(i){i.oninput=m});
-navigator.geolocation.getCurrentPosition(function(p){document.getElementById('lat').value=p.coords.latitude;document.getElementById('lon').value=p.coords.longitude;document.getElementById('gpsok').textContent='📍 Position enregistrée ✅'},function(){document.getElementById('gpsok').textContent='⚠️ Activez la localisation du téléphone, puis rechargez la page.'});</script>`);
+<script>var S=0,F=null,SL=${m.lat},SO=${m.lon};function fr(a,b){var r=Math.PI/180,h=Math.sin((SL-a)*r/2)**2+Math.cos(a*r)*Math.cos(SL*r)*Math.sin((SO-b)*r/2)**2;return Math.max(1,Math.ceil(12742*Math.asin(Math.sqrt(h))/${TRANCHE_KM}))*${FRAIS_TRANCHE}}function aff(){var l=document.getElementById('liv'),p=document.getElementById('pay');if(F===null){l.textContent='calcul avec votre position…';p.textContent='—'}else{l.textContent=F.toLocaleString('fr-FR')+' FCFA';p.textContent=(S+F).toLocaleString('fr-FR')+' FCFA'}}var q=document.querySelectorAll('input[data-p]');function m(){var s=0;q.forEach(function(i){s+=(+i.value||0)*(+i.dataset.p)});document.getElementById('tot').textContent=s.toLocaleString('fr-FR')+' FCFA';S=s;aff()}q.forEach(function(i){i.oninput=m});aff();
+navigator.geolocation.getCurrentPosition(function(p){document.getElementById('lat').value=p.coords.latitude;document.getElementById('lon').value=p.coords.longitude;document.getElementById('gpsok').textContent='📍 Position enregistrée ✅';F=fr(p.coords.latitude,p.coords.longitude);aff()},function(){document.getElementById('gpsok').textContent='⚠️ Activez la localisation du téléphone, puis rechargez la page.'});</script>`);
   });
   app.post('/supermarche/:id', (req, res) => {
     tables();
@@ -168,8 +171,8 @@ navigator.geolocation.getCurrentPosition(function(p){document.getElementById('la
       flash(req, 'err', 'Panier vide, champs manquants ou localisation non activée.'); return res.redirect('/supermarche/' + m.id);
     }
     const total = lignes.reduce((t, l) => t + l.q * l.prix, 0), j = jeton();
-    db.run('INSERT INTO cmd_super(magasin_id,jeton,client,telephone,email,adresse,lat,lon,lignes,total) VALUES(?,?,?,?,?,?,?,?,?,?)',
-      [m.id, j, String(b.client).slice(0, 80), String(b.telephone).slice(0, 30), String(b.email || '').slice(0, 100), String(b.adresse).slice(0, 200), lat, lon, JSON.stringify(lignes), total]);
+    db.run('INSERT INTO cmd_super(magasin_id,jeton,client,telephone,email,adresse,lat,lon,lignes,total,frais) VALUES(?,?,?,?,?,?,?,?,?,?,?)',
+      [m.id, j, String(b.client).slice(0, 80), String(b.telephone).slice(0, 30), String(b.email || '').slice(0, 100), String(b.adresse).slice(0, 200), lat, lon, JSON.stringify(lignes), total, frais(m.lat, m.lon, lat, lon)]);
     sendMail({ to: cfg.ORG_EMAIL, subject: 'Nouvelle commande supermarché', text: `${m.nom} : ${fc(total)}` });
     res.redirect('/suivi-commande/' + j);
   });
@@ -180,7 +183,7 @@ navigator.geolocation.getCurrentPosition(function(p){document.getElementById('la
     const msg = { en_attente: '⏳ Votre commande attend la confirmation du supermarché.', confirmee: '✅ Commande confirmée : vous serez livré.', livree: '📦 Commande livrée.' };
     page(req, res, 'Ma commande', `<h1>Ma commande CS-${c.id}</h1><div class="card"><div class="flash ok">${msg[c.statut] || ST[c.statut]}</div><p><b>${e(c.magasin)}</b></p>
 <table>${JSON.parse(c.lignes).map(l => `<tr><td>${e(l.nom)}</td><td>${l.q} × ${fc(l.prix)}</td><td>${fc(l.q * l.prix)}</td></tr>`).join('')}</table>
-<p><b>Total : ${fc(c.total)}</b><br><small>Livraison offerte : frais à la charge du supermarché.</small></p><p>${e(c.adresse)}<br>${e(c.telephone)}</p><small>Gardez cette page ouverte pour suivre votre commande.</small></div>`);
+<p>Articles : ${fc(c.total)}<br>Livraison (à votre charge) : ${fc(c.frais)}<br><b>Total à payer : ${fc(c.total + c.frais)}</b></p><p>${e(c.adresse)}<br>${e(c.telephone)}</p><small>Gardez cette page ouverte pour suivre votre commande.</small></div>`);
   });
 
   // ---------- Espace du supermarché (lien privé) ----------
@@ -191,7 +194,7 @@ navigator.geolocation.getCurrentPosition(function(p){document.getElementById('la
     const l = db.all('SELECT * FROM cmd_super WHERE magasin_id=? ORDER BY id DESC', [m.id]);
     page(req, res, m.nom, `<h1>${e(m.nom)} · Commandes</h1>${l.map(c => `<div class="card"><b>CS-${c.id}</b> · <span class="badge">${ST[c.statut]}</span><br>Client : ${e(c.client)} · <a href="tel:${e(c.telephone)}">${e(c.telephone)}</a><br>${e(c.adresse)} ${carte(c.lat, c.lon)}
 <table>${JSON.parse(c.lignes).map(x => `<tr><td>${e(x.nom)}</td><td>${x.q} × ${fc(x.prix)}</td></tr>`).join('')}</table>
-<b>Total ${fc(c.total)}</b><br>Commission de l’application (0,75 %) : −${fc(Math.round(c.total * TAUX_SUPER))}<br><b>Net pour le supermarché : ${fc(c.total - Math.round(c.total * TAUX_SUPER))}</b><br><small>🚚 Livraison à votre charge.</small><br>
+<b>Total articles ${fc(c.total)}</b> · Livraison payée par le client : ${fc(c.frais)}<br>Commission de l’application (0,75 % sur les articles) : −${fc(Math.round(c.total * TAUX_SUPER))}<br><b>Net pour le supermarché : ${fc(c.total - Math.round(c.total * TAUX_SUPER))}</b><br><small>🚚 Livraison facturée au client, à régler au livreur.</small><br>
 ${c.statut === 'en_attente' ? bouton(`/magasin/${m.jeton}/${c.id}`, 'statut', 'confirmee', 'Confirmer la commande') + bouton(`/magasin/${m.jeton}/${c.id}`, 'statut', 'annulee', 'Refuser', 'danger') : ''}${c.statut === 'confirmee' ? bouton(`/magasin/${m.jeton}/${c.id}`, 'statut', 'livree', 'Marquer livrée') : ''}</div>`).join('') || '<p>Aucune commande.</p>'}`);
   });
   app.post('/magasin/:jeton/:id', (req, res) => {
