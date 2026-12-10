@@ -86,6 +86,7 @@ app.get('/produit/:id', (req, res) => {
 
 require('./marche')(app, { db, v, cfg, page, need, flash, sendMail });
 require('./parcours')(app, { db, v, page, need });
+require('./commandes')(app, { db, v, cfg, page, need, flash, sendMail });
 // ---------- Inscription producteur ----------
 app.get('/inscription/producteur', (req, res) => page(req, res, 'Inscription producteur', v.formProducteur()));
 app.post('/inscription/producteur', docFields, (req, res) => {

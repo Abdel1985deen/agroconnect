@@ -8,12 +8,12 @@ const nl = s => esc(s).replace(/\n/g, '<br>');
 
 function layout(title, body, user, flash) {
   const links = !user
-    ? `<a href="/catalogue">Catalogue</a><a href="/producteurs">Producteur</a><a href="/financement">Financement</a><a href="/acheter">Acheteur</a><a href="/investir">Devenir investisseur</a><a href="/connexion">Connexion</a>`
+    ? `<a href="/catalogue">Catalogue</a><a href="/producteurs">Producteur</a><a href="/financement">Financement</a><a href="/supermarches">Supermarchés</a><a href="/acheter">Acheteur</a><a href="/investir">Devenir investisseur</a><a href="/connexion">Connexion</a>`
     : user.role === 'admin'
-      ? `<a href="/admin">Dossiers</a><a href="/admin/demandes">Demandes</a><a href="/admin/financements">Financements</a><a href="/admin/relations">Relations</a><a href="/admin/annuaire">Annuaire</a><a href="/catalogue">Catalogue</a><a href="/deconnexion">Déconnexion</a>`
+      ? `<a href="/admin">Dossiers</a><a href="/admin/demandes">Demandes</a><a href="/admin/financements">Financements</a><a href="/admin/commandes">Transactions</a><a href="/admin/relations">Relations</a><a href="/admin/annuaire">Annuaire</a><a href="/catalogue">Catalogue</a><a href="/deconnexion">Déconnexion</a>`
       : user.role === 'producteur'
-        ? `<a href="/producteur">Mon espace</a><a href="/producteur/produits">Produits</a><a href="/producteur/offres">Offres</a><a href="/producteur/interesses">Intéressés</a><a href="/producteur/messages">Messages</a><a href="/producteur/developpement">🚀 Développer</a><a href="/deconnexion">Quitter</a>`
-        : `<a href="/acheteur">Mon espace</a><a href="/catalogue">Catalogue</a><a href="/acheter">Publier un besoin</a><a href="/acheteur/messages">Messages</a><a href="/deconnexion">Quitter</a>`;
+        ? `<a href="/producteur">Mon espace</a><a href="/producteur/produits">Produits</a><a href="/producteur/commandes">Commandes</a><a href="/producteur/offres">Offres</a><a href="/producteur/interesses">Intéressés</a><a href="/producteur/messages">Messages</a><a href="/producteur/developpement">🚀 Développer</a><a href="/deconnexion">Quitter</a>`
+        : `<a href="/acheteur">Mon espace</a><a href="/catalogue">Catalogue</a><a href="/acheteur/commandes">Commandes</a><a href="/acheter">Publier un besoin</a><a href="/acheteur/messages">Messages</a><a href="/deconnexion">Quitter</a>`;
   return `<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} – ${cfg.APP_NAME}</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css"><link rel="stylesheet" href="/theme.css?v=1796760686014"><link rel="stylesheet" href="/anim.css?v=1796760686014"></head><body>
 <header><a class="logo" href="/"><img src="/logo.svg" alt="" width="34" height="34"> ${cfg.APP_NAME}</a><nav>${links}</nav></header>
 <main>${flash ? `<div class="flash ${flash.type}">${esc(flash.msg)}</div>` : ''}${body}</main>
